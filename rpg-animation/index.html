@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>TypeScript Sprite Animation</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #222;
+        }
+    </style>
+</head>
+<body>
+
+    <script>
+        // --- ここに、コンパイルされたすべてのプログラムを直接埋め込みました ---
+        const IMAGE_PATH = "unnamed.png"; // 画像ファイル名
+        const COLUMNS = 4;
+        const COL_WIDTH = 32;
+        const COL_HEIGHT = 32;
+        const SCALE = 4.0;
+
+        const ANIM_SPEED = 150;
+        const MOVE_SPEED = 3.0;
+
+        const ROW_DOWN = 0;
+        const ROW_LEFT = 1;
+        const ROW_RIGHT = 2;
+        const ROW_UP = 3;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 500;
+        canvas.height = 500;
+        canvas.style.backgroundColor = "#f0f0f0";
+        document.body.appendChild(canvas);
+
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+
+        const spriteSheet = new Image();
+        spriteSheet.src = IMAGE_PATH;
+
+        let charX = 100;
+        let charY = 100;
+        let currentRow = ROW_DOWN;
+        let frameIndex = 0;
+        let isMoving = false;
+
+        const inputKeys = new Set();
+
+        window.addEventListener("keydown", (e) => {
+            inputKeys.add(e.key);
+        });
+
+        window.addEventListener("keyup", (e) => {
+            inputKeys.delete(e.key);
+        });
+
+        let lastAnimTime = 0;
+
+        function gameLoop(now) {
+            let dx = 0;
+            let dy = 0;
+            isMoving = false;
+
+            if (inputKeys.has("ArrowUp")) {
+                dy -= MOVE_SPEED;
+                currentRow = ROW_UP;
+                isMoving = true;
+            }
+            if (inputKeys.has("ArrowDown")) {
+                dy += MOVE_SPEED;
+                currentRow = ROW_DOWN;
+                isMoving = true;
+            }
+            if (inputKeys.has("ArrowLeft")) {
+                dx -= MOVE_SPEED;
+                currentRow = ROW_LEFT;
+                isMoving = true;
+            }
+            if (inputKeys.has("ArrowRight")) {
+                dx += MOVE_SPEED;
+                currentRow = ROW_RIGHT;
+                isMoving = true;
+            }
+
+            charX += dx;
+            charY += dy;
+
+            if (isMoving) {
+                if (now - lastAnimTime >= ANIM_SPEED) {
+                    frameIndex = (frameIndex + 1) % COLUMNS;
+                    lastAnimTime = now;
+                }
+            } else {
+                frameIndex = 0;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const viewX = frameIndex * COL_WIDTH;
+            const viewY = currentRow * COL_HEIGHT;
+
+            ctx.drawImage(
+                spriteSheet,
+                viewX, viewY, COL_WIDTH, COL_HEIGHT,
+                charX, charY, COL_WIDTH * SCALE, COL_HEIGHT * SCALE
+            );
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
